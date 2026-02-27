@@ -1,0 +1,600 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <title>Tarnished Challenge OS 🗡️</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <style>
+        :root {
+            --bg: #0b0c10;
+            --surface: rgba(20, 20, 25, 0.85);
+            --gold: #d4af37;
+            --gold-dim: rgba(212, 175, 55, 0.3);
+            --blood: #8a0303;
+            --text: #e0e6ff;
+            --text-dim: #888;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Georgia', serif; }
+        body { 
+            background: var(--bg); 
+            background-image: radial-gradient(circle at 50% 0%, #1a1610, transparent 70%);
+            color: var(--text); padding-bottom: 90px; min-height: 100vh; overflow-x: hidden;
+        }
+
+        header { padding: 25px; text-align: center; border-bottom: 1px solid var(--gold-dim); background: rgba(0,0,0,0.6); }
+        header h1 { font-size: 1.8rem; text-transform: uppercase; letter-spacing: 4px; color: var(--gold); text-shadow: 0 0 15px var(--gold-dim); }
+
+        .page, .sub-page { display: none; padding: 20px; animation: fadeIn 0.3s ease; max-width: 800px; margin: 0 auto; }
+        .page.active, .sub-page.active { display: block; }
+        @keyframes fadeIn { from { opacity: 0; transform: scale(0.98); } to { opacity: 1; transform: scale(1); } }
+
+        .card { 
+            background: var(--surface); border: 1px solid var(--gold-dim); border-radius: 15px; 
+            padding: 20px; margin-bottom: 20px; box-shadow: 0 10px 30px rgba(0,0,0,0.8);
+        }
+
+        h2, h3 { color: var(--gold); margin-bottom: 15px; text-transform: uppercase; letter-spacing: 2px; font-size: 1.2rem;}
+        label { display: block; margin-bottom: 5px; font-size: 0.85rem; color: var(--gold); font-family: sans-serif; text-transform: uppercase; letter-spacing: 1px;}
+
+        /* Buttons & Inputs */
+        button { 
+            width: 100%; padding: 15px; border: 1px solid var(--gold); border-radius: 8px; 
+            background: rgba(212, 175, 55, 0.1); color: var(--gold); font-weight: bold; cursor: pointer;
+            text-transform: uppercase; letter-spacing: 1px; transition: 0.3s; margin-top: 10px;
+        }
+        button:hover { background: var(--gold); color: #000; }
+        button:active { transform: scale(0.97); }
+        button.danger { border-color: var(--blood); color: var(--blood); background: rgba(138, 3, 3, 0.1); }
+        button.danger:hover { background: var(--blood); color: #fff; }
+
+        input, textarea, select { 
+            width: 100%; padding: 15px; border-radius: 8px; border: 1px solid var(--gold-dim); 
+            background: rgba(0,0,0,0.5); color: #fff; margin-bottom: 15px; outline: none; font-size: 1rem; font-family: sans-serif;
+        }
+        input:focus, textarea:focus, select:focus { border-color: var(--gold); }
+        textarea { min-height: 100px; resize: vertical; }
+
+        .grid { display: grid; gap: 15px; grid-template-columns: 1fr; }
+        .grid-4 { display: grid; gap: 10px; grid-template-columns: repeat(4, 1fr); }
+        @media(min-width: 600px) { .grid { grid-template-columns: 1fr 1fr; } }
+
+        /* Main Menu Buttons */
+        .menu-btn { background: rgba(0,0,0,0.6); padding: 25px; border-radius: 12px; text-align: center; border: 1px solid var(--gold-dim); cursor: pointer; transition: 0.3s; }
+        .menu-btn:hover { border-color: var(--gold); transform: translateY(-3px); box-shadow: 0 5px 15px var(--gold-dim); }
+        .menu-btn h3 { margin-bottom: 5px; font-size: 1.1rem; }
+        .menu-btn p { font-size: 0.8rem; color: var(--text-dim); font-family: sans-serif; }
+
+        /* Sub Navigation Tabs */
+        .tabs { display: flex; gap: 10px; margin-bottom: 20px; overflow-x: auto; padding-bottom: 5px; }
+        .tabs button { margin-top: 0; background: rgba(0,0,0,0.5); border: 1px solid var(--gold-dim); color: var(--text-dim); white-space: nowrap; }
+        .tabs button.active { background: var(--gold); color: #000; }
+
+        /* Custom Lists & Counters */
+        .log-item { background: rgba(0,0,0,0.4); border-left: 3px solid var(--blood); padding: 15px; margin-bottom: 10px; border-radius: 5px; font-family: sans-serif; font-size: 0.9rem; }
+        .check-item { display: flex; align-items: center; gap: 10px; margin-bottom: 15px; font-family: sans-serif; }
+        .check-item input[type="checkbox"] { width: 20px; height: 20px; accent-color: var(--gold); cursor: pointer; margin: 0; }
+        .stat-box { text-align: center; background: rgba(0,0,0,0.5); padding: 10px; border-radius: 8px; border: 1px solid var(--gold-dim); }
+
+        nav { position: fixed; bottom: 0; width: 100%; display: flex; justify-content: center; background: rgba(0,0,0,0.9); padding: 15px; border-top: 1px solid var(--gold-dim); z-index: 100; }
+        nav button { width: auto; background: none; color: var(--gold); border: none; font-size: 1.2rem; cursor: pointer; padding: 0 20px; }
+
+        /* Auto Generator Box & Guide Box */
+        .generator-box { background: rgba(212, 175, 55, 0.05); border: 1px dashed var(--gold); border-radius: 10px; padding: 15px; margin-bottom: 20px; }
+        .guide-box { background: rgba(0, 0, 0, 0.6); border-left: 4px solid var(--gold); padding: 15px; margin-top: 20px; display: none; border-radius: 0 8px 8px 0; }
+        .guide-item { margin-bottom: 10px; font-family: sans-serif; font-size: 0.9rem; line-height: 1.4; }
+        .guide-item strong { color: var(--gold); }
+    </style>
+</head>
+<body>
+
+<div id="login-screen" style="position:fixed;inset:0;background:var(--bg);background-image: radial-gradient(circle at 50% 0%, #1a1610, transparent 70%);display:flex;justify-content:center;align-items:center;flex-direction:column;z-index:1000;">
+    <h1 style="color:var(--gold); letter-spacing:6px; text-shadow: 0 0 20px var(--gold-dim); text-transform: uppercase;">The Erdtree Gate</h1>
+    <p style="margin-top:10px; opacity:0.6; font-size:0.8rem; font-family: sans-serif; letter-spacing: 2px;">AUTHORIZATION REQUIRED</p>
+    <input type="password" id="pw-input" placeholder="Passwort eingeben..." style="width:280px; text-align:center; margin-top:30px;">
+    <button onclick="checkPw()" style="width:280px">Enter The Lands Between</button>
+</div>
+
+<div id="app-content" style="display:none">
+    <header>
+        <h1 id="header-title">The Lands Between</h1>
+    </header>
+
+    <div id="page-home" class="page active">
+        <h3 style="text-align:center; color:var(--text-dim); margin-bottom:20px;">Wähle deinen Pfad, Befleckter</h3>
+        <div class="grid">
+            <div class="menu-btn" onclick="navTo('rl1', 'Rune Level 1')">
+                <h3>Rune Level 1</h3>
+                <p>Death Counter • Checklist • Flasks</p>
+            </div>
+            <div class="menu-btn" onclick="navTo('nohit', 'No Hit Run')">
+                <h3>No Hit / Damage</h3>
+                <p>Hit Tracker • PB • Practice Log</p>
+            </div>
+            <div class="menu-btn" onclick="navTo('speedrun', 'Speedrun')">
+                <h3>Speedrun (Any%)</h3>
+                <p>Boss Splits • Route Notes</p>
+            </div>
+            <div class="menu-btn" onclick="navTo('nodeath', 'Permadeath')">
+                <h3>No Death Run</h3>
+                <p>Graveyard Log • Risk Assessment</p>
+            </div>
+            <div class="menu-btn" onclick="navTo('thematic', 'Thematic Run')">
+                <h3>Thematic Run</h3>
+                <p>Ruleset • Build Planner & Map Guide</p>
+            </div>
+        </div>
+    </div>
+
+    <div id="page-rl1" class="page">
+        <div class="tabs">
+            <button class="active" onclick="navSub('rl1', 'rl1-death')">Death Counter</button>
+            <button onclick="navSub('rl1', 'rl1-check')">Checklist</button>
+            <button onclick="navSub('rl1', 'rl1-flasks')">Flask Tracker</button>
+        </div>
+        
+        <div id="rl1-death" class="sub-page active">
+            <div class="card" style="text-align:center">
+                <h3>Aktueller Boss</h3>
+                <input id="rl1-boss-name" placeholder="Z.B. Malenia, Blade of Miquella" oninput="saveData()">
+                <h1 id="rl1-counter-display" style="font-size: 5rem; color: var(--blood); margin: 20px 0;">0</h1>
+                <div class="grid">
+                    <button class="danger" onclick="updateCounter('rl1', 1)">+ Gestorben</button>
+                    <button onclick="updateCounter('rl1', -1)">- Korrektur</button>
+                </div>
+                <button onclick="resetCounter('rl1')" style="margin-top:20px; border-color:var(--text-dim); color:var(--text-dim);">Boss Reset</button>
+            </div>
+        </div>
+
+        <div id="rl1-check" class="sub-page">
+            <div class="card">
+                <h3>RL1 Core Items</h3>
+                <div id="rl1-checklist-container"></div>
+            </div>
+        </div>
+
+        <div id="rl1-flasks" class="sub-page">
+            <div class="card">
+                <h3>Flask Upgrades</h3>
+                <div class="grid">
+                    <div class="stat-box">
+                        <label>Golden Seeds (Max 30)</label>
+                        <h2 id="seed-display" style="font-size: 2.5rem; margin:10px 0;">0</h2>
+                        <button onclick="updateFlasks('seeds', 1)">+1 Seed</button>
+                        <button onclick="updateFlasks('seeds', -1)" style="border-color:var(--text-dim); color:var(--text-dim);">-1</button>
+                    </div>
+                    <div class="stat-box">
+                        <label>Sacred Tears (Max 12)</label>
+                        <h2 id="tear-display" style="font-size: 2.5rem; margin:10px 0;">0</h2>
+                        <button onclick="updateFlasks('tears', 1)">+1 Tear</button>
+                        <button onclick="updateFlasks('tears', -1)" style="border-color:var(--text-dim); color:var(--text-dim);">-1</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="page-nohit" class="page">
+        <div class="tabs">
+            <button class="active" onclick="navSub('nohit', 'nohit-tracker')">Hit Logger</button>
+            <button onclick="navSub('nohit', 'nohit-pb')">Personal Best</button>
+            <button onclick="navSub('nohit', 'nohit-practice')">Practice Log</button>
+        </div>
+
+        <div id="nohit-tracker" class="sub-page active">
+            <div class="card">
+                <h3>Hits im aktuellen Run</h3>
+                <h1 id="nohit-counter-display" style="font-size: 4rem; color: var(--gold); text-align:center; margin: 20px 0;">0</h1>
+                <button class="danger" onclick="updateCounter('nohit', 1)">Treffer kassiert!</button>
+                <button onclick="resetCounter('nohit')" style="margin-top:20px;">Neuer Run (Reset)</button>
+            </div>
+        </div>
+
+        <div id="nohit-pb" class="sub-page">
+            <div class="card">
+                <h3>Furthest Boss (No Hit)</h3>
+                <input id="pb-boss" placeholder="Welcher Boss war der PB?" oninput="saveData()">
+                <label>Notizen zum Run:</label>
+                <textarea id="pb-notes" placeholder="Wo genau wurdest du getroffen?" oninput="saveData()"></textarea>
+            </div>
+        </div>
+
+        <div id="nohit-practice" class="sub-page">
+            <div class="card">
+                <h3>Move Practice</h3>
+                <p style="font-size:0.85rem; color:var(--text-dim); margin-bottom:15px; font-family:sans-serif;">Übe schwere Angriffe und tracke deine Dodges.</p>
+                <input id="prac-move" placeholder="Welchen Angriff übst du?" oninput="saveData()">
+                <div class="grid">
+                    <div class="stat-box">
+                        <label>Erfolgreich</label>
+                        <h2 id="prac-success-display" style="color:var(--gold); font-size: 2rem;">0</h2>
+                        <button onclick="updateCounter('pracSuccess', 1)">Success</button>
+                    </div>
+                    <div class="stat-box">
+                        <label>Getroffen</label>
+                        <h2 id="prac-fail-display" style="color:var(--blood); font-size: 2rem;">0</h2>
+                        <button class="danger" onclick="updateCounter('pracFail', 1)">Fail</button>
+                    </div>
+                </div>
+                <button onclick="resetCounter('pracSuccess'); resetCounter('pracFail')" style="margin-top:15px; border-color:var(--text-dim); color:var(--text-dim);">Stats Reset</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="page-speedrun" class="page">
+        <div class="tabs">
+            <button class="active" onclick="navSub('speedrun', 'speed-splits')">Manual Splits</button>
+            <button onclick="navSub('speedrun', 'speed-route')">Route Notes</button>
+        </div>
+
+        <div id="speed-splits" class="sub-page active">
+            <div class="card">
+                <h3>Boss Split Times</h3>
+                <p style="font-size:0.8rem; color:var(--text-dim); margin-bottom:15px; font-family:sans-serif;">Trage deine Zeiten manuell ein (Format MM:SS).</p>
+                <div class="grid" style="align-items:center;">
+                    <div><label>Margit</label> <input id="split-1" placeholder="00:00" oninput="saveData()"></div>
+                    <div><label>Godrick</label> <input id="split-2" placeholder="00:00" oninput="saveData()"></div>
+                    <div><label>Rennala</label> <input id="split-3" placeholder="00:00" oninput="saveData()"></div>
+                    <div><label>Morgott</label> <input id="split-4" placeholder="00:00" oninput="saveData()"></div>
+                    <div><label>Fire Giant</label> <input id="split-5" placeholder="00:00" oninput="saveData()"></div>
+                    <div><label>Maliketh</label> <input id="split-6" placeholder="00:00" oninput="saveData()"></div>
+                </div>
+            </div>
+        </div>
+
+        <div id="speed-route" class="sub-page">
+            <div class="card">
+                <h3>Kritischer Laufweg (Route)</h3>
+                <textarea id="route-notes" placeholder="1. Torrent holen&#10;2. Dectus Medaillons sammeln..." style="height:250px" oninput="saveData()"></textarea>
+            </div>
+        </div>
+    </div>
+
+    <div id="page-nodeath" class="page">
+        <div class="tabs">
+            <button class="active" onclick="navSub('nodeath', 'nodeath-log')">Graveyard Log</button>
+            <button onclick="navSub('nodeath', 'nodeath-risk')">Risk Assessment</button>
+        </div>
+
+        <div id="nodeath-log" class="sub-page active">
+            <div class="card">
+                <h3>Neuer Grabstein</h3>
+                <input id="grave-run" type="number" placeholder="Run Nummer (Z.B. 12)">
+                <input id="grave-boss" placeholder="Getötet von... (Z.B. Gravity)">
+                <select id="grave-reason">
+                    <option value="Greed">Ursache: Greed (Zu gierig)</option>
+                    <option value="Panic Roll">Ursache: Panic Roll</option>
+                    <option value="Gravity">Ursache: Abgrund (Gravity)</option>
+                    <option value="Skill Issue">Ursache: Skill Issue</option>
+                </select>
+                <button class="danger" onclick="addGrave()">Beerdigen</button>
+            </div>
+            <div class="card">
+                <h3>Der Friedhof</h3>
+                <div id="graveyard-list"></div>
+            </div>
+        </div>
+
+        <div id="nodeath-risk" class="sub-page">
+            <div class="card">
+                <h3>Gefahrenzonen & Strats</h3>
+                <textarea id="risk-notes" placeholder="Farum Azula Sprung-Passage: Schild ausrüsten..." style="height:250px" oninput="saveData()"></textarea>
+            </div>
+        </div>
+    </div>
+
+    <div id="page-thematic" class="page">
+        <div class="tabs">
+            <button class="active" onclick="navSub('thematic', 'theme-rules')">Ruleset</button>
+            <button onclick="navSub('thematic', 'theme-build')">Build Planner</button>
+        </div>
+
+        <div id="theme-rules" class="sub-page active">
+            <div class="card">
+                <h3>Challenge Regeln</h3>
+                <label>Erlaubte Waffen / Magie:</label>
+                <textarea id="theme-allowed" placeholder="Z.B. Nur Dolche..." oninput="saveData()"></textarea>
+                <label>Verbotene Items (Banned):</label>
+                <textarea id="theme-banned" placeholder="Z.B. Rune Arcs..." oninput="saveData()"></textarea>
+            </div>
+        </div>
+
+        <div id="theme-build" class="sub-page">
+            <div class="card">
+                <div class="generator-box">
+                    <h3>🔮 Auto-Build Generator</h3>
+                    <p style="font-size:0.8rem; color:var(--text-dim); margin-bottom:10px; font-family:sans-serif;">Wähle einen Meta-Build (RL 150). Stats und Location-Guide werden geladen.</p>
+                    <select id="auto-build-select">
+                        <option value="">Wähle ein Template...</option>
+                        <option value="bleed">Rivers of Blood (Dex/Arcane)</option>
+                        <option value="strength">Unga Bunga (Pure Strength)</option>
+                        <option value="mage">Comet Azur (Pure Intelligence)</option>
+                        <option value="paladin">Golden Order Paladin (Str/Faith)</option>
+                    </select>
+                    <button onclick="generateBuild()">Template laden</button>
+                </div>
+
+                <h3>Target Build Stats</h3>
+                <div class="grid-4">
+                    <div><label>Vig</label><input type="number" id="build-vig" oninput="saveData()"></div>
+                    <div><label>Min</label><input type="number" id="build-min" oninput="saveData()"></div>
+                    <div><label>End</label><input type="number" id="build-end" oninput="saveData()"></div>
+                    <div><label>Str</label><input type="number" id="build-str" oninput="saveData()"></div>
+                    <div><label>Dex</label><input type="number" id="build-dex" oninput="saveData()"></div>
+                    <div><label>Int</label><input type="number" id="build-int" oninput="saveData()"></div>
+                    <div><label>Fai</label><input type="number" id="build-fai" oninput="saveData()"></div>
+                    <div><label>Arc</label><input type="number" id="build-arc" oninput="saveData()"></div>
+                </div>
+                <h3 style="margin-top:15px;">Talisman Loadout</h3>
+                <input id="build-tal1" placeholder="Slot 1" oninput="saveData()">
+                <input id="build-tal2" placeholder="Slot 2" oninput="saveData()">
+                <input id="build-tal3" placeholder="Slot 3" oninput="saveData()">
+                <input id="build-tal4" placeholder="Slot 4" oninput="saveData()">
+
+                <div id="build-guide-container" class="guide-box">
+                    <h3>🗺️ Item Location Guide</h3>
+                    <div id="build-guide-content"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <nav>
+        <button onclick="navTo('home', 'The Lands Between')">🏠 Home</button>
+    </nav>
+</div>
+
+<script>
+// --- LOCAL STORAGE UTILS ---
+const setS = (k, v) => localStorage.setItem(k, JSON.stringify(v));
+const getS = (k, d) => JSON.parse(localStorage.getItem(k)) || d;
+
+// --- PASSWORT LOGIK ---
+function checkPw() {
+    const pw = document.getElementById('pw-input').value;
+    if (pw === "Tarnished") {
+        document.getElementById('login-screen').style.display = 'none';
+        document.getElementById('app-content').style.display = 'block';
+        
+        // Erst nach erfolgreichem Login laden
+        loadData();
+        loadCounters();
+        renderChecklist();
+        renderGraves();
+    } else {
+        alert("Du bist unwürdig, Befleckter! Falsches Passwort.");
+    }
+}
+
+// --- NAVIGATION LOGIC ---
+function navTo(pageId, title) {
+    document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+    document.getElementById('page-' + pageId).classList.add('active');
+    document.getElementById('header-title').innerText = title;
+    window.scrollTo(0,0);
+}
+
+function navSub(parentId, subId) {
+    const tabs = document.querySelectorAll(`#page-${parentId} .tabs button`);
+    tabs.forEach(btn => btn.classList.remove('active'));
+    event.target.classList.add('active');
+    
+    document.querySelectorAll(`#page-${parentId} .sub-page`).forEach(p => p.classList.remove('active'));
+    document.getElementById(subId).classList.add('active');
+}
+
+// --- DATA ENGINE ---
+function saveData() {
+    const fields = [
+        'rl1-boss-name', 'pb-boss', 'pb-notes', 'prac-move', 
+        'split-1', 'split-2', 'split-3', 'split-4', 'split-5', 'split-6', 'route-notes',
+        'risk-notes', 'theme-allowed', 'theme-banned',
+        'build-vig', 'build-min', 'build-end', 'build-str', 'build-dex', 'build-int', 'build-fai', 'build-arc',
+        'build-tal1', 'build-tal2', 'build-tal3', 'build-tal4'
+    ];
+    let data = {};
+    fields.forEach(id => {
+        const key = id.replace(/-([a-z])/g, g => g[1].toUpperCase());
+        data[key] = document.getElementById(id).value;
+    });
+    setS('tarnished_os_data_v4', data);
+}
+
+function loadData() {
+    const d = getS('tarnished_os_data_v4', {});
+    const fields = [
+        'rl1-boss-name', 'pb-boss', 'pb-notes', 'prac-move', 
+        'split-1', 'split-2', 'split-3', 'split-4', 'split-5', 'split-6', 'route-notes',
+        'risk-notes', 'theme-allowed', 'theme-banned',
+        'build-vig', 'build-min', 'build-end', 'build-str', 'build-dex', 'build-int', 'build-fai', 'build-arc',
+        'build-tal1', 'build-tal2', 'build-tal3', 'build-tal4'
+    ];
+    fields.forEach(id => {
+        const key = id.replace(/-([a-z])/g, g => g[1].toUpperCase());
+        if(d[key]) document.getElementById(id).value = d[key];
+    });
+}
+
+// --- BUILD GENERATOR & GUIDES ---
+const buildTemplates = {
+    bleed: { 
+        vig: 50, min: 20, end: 25, str: 12, dex: 50, int: 9, fai: 15, arc: 50, 
+        tal1: "Lord of Blood's Exultation", tal2: "Rotten Winged Sword Insignia", tal3: "White Mask (Helm)", tal4: "Shard of Alexander",
+        guide: [
+            "<strong>Rivers of Blood (Waffe):</strong> Mountaintops of the Giants, töte Invader Okina bei der Church of Repose.",
+            "<strong>Lord of Blood's Exultation:</strong> Leyndell Catacombs, Drop vom Boss Esgar.",
+            "<strong>Rotten Winged Sword Insignia:</strong> Schließe Millicent's Questline ab und hilf ihr am Ende im Haligtree.",
+            "<strong>White Mask (Rüstung):</strong> Mohgwyn Dynasty Mausoleum, töte die Nameless White Mask Invader (ACHTUNG: Mach das, bevor du Mohg besiegst!).",
+            "<strong>Shard of Alexander:</strong> Beende Iron Fist Alexander's Quest in Farum Azula."
+        ]
+    },
+    strength: { 
+        vig: 60, min: 15, end: 40, str: 80, dex: 14, int: 9, fai: 15, arc: 7, 
+        tal1: "Claw Talisman", tal2: "Great-Jar's Arsenal", tal3: "Erdtree's Favor +2", tal4: "Dragoncrest Greatshield",
+        guide: [
+            "<strong>Giant-Crusher (Waffe):</strong> Altus Plateau, südlich vom Outer Wall Phantom Tree Grace in der Kutsche.",
+            "<strong>Claw Talisman:</strong> Stormveil Castle, auf einem der Wachtürme (erreichbar über die Dächer).",
+            "<strong>Great-Jar's Arsenal:</strong> Caelid, besiege die drei NPC-Invader vor dem Great-Jar im Norden.",
+            "<strong>Erdtree's Favor +2:</strong> Ashen Capital (spätes Spiel), bewacht von drei Ulcerated Tree Spirits in der Sandwüste.",
+            "<strong>Dragoncrest Greatshield:</strong> Miquella's Haligtree, kurz vor dem Aufzug zur Haligtree Roots Grace in einer Truhe auf dem Dach."
+        ]
+    },
+    mage: { 
+        vig: 40, min: 38, end: 20, str: 10, dex: 12, int: 80, fai: 7, arc: 9, 
+        tal1: "Graven-Mass Talisman", tal2: "Magic Scorpion Charm", tal3: "Radagon Icon", tal4: "Godfrey Icon",
+        guide: [
+            "<strong>Comet Azur (Spell):</strong> Mt. Gelmir, Hermit Village. Sprich mit Primeval Sorcerer Azur.",
+            "<strong>Graven-Mass Talisman:</strong> Consecrated Snowfield, im Albinauric Rise (Löse das Wicht-Rätsel).",
+            "<strong>Magic Scorpion Charm:</strong> Seluvis' Questline (ACHTUNG: Gib ihm die Fingerslayer Blade nicht zu früh, sonst stirbt er und das Item ist verpasst!).",
+            "<strong>Radagon Icon:</strong> Raya Lucaria Academy, oberhalb der Debate Parlor Grace im versteckten zweiten Stock.",
+            "<strong>Godfrey Icon:</strong> Golden Lineage Evergaol auf dem Altus Plateau (Drop von Godefroy the Grafted)."
+        ]
+    },
+    paladin: { 
+        vig: 50, min: 25, end: 30, str: 54, dex: 13, int: 9, fai: 45, arc: 7, 
+        tal1: "Sacred Scorpion Charm", tal2: "Flock's Canvas Talisman", tal3: "Shard of Alexander", tal4: "Dragoncrest Greatshield",
+        guide: [
+            "<strong>Golden Order Greatsword:</strong> Cave of the Forlorn in den Consecrated Snowfields (Drop vom Misbegotten Crusader).",
+            "<strong>Sacred Scorpion Charm:</strong> Limgrave/Caelid Grenze, Smoldering Church. Drop vom Invader Anastasia.",
+            "<strong>Flock's Canvas Talisman:</strong> Gowry's Quest in Caelid. Töte ihn erst, nachdem Millicent im Haligtree gestorben ist oder dir die Nadel gegeben hat.",
+            "<strong>Blasphemous Blade (Alternative Waffe):</strong> Töte Rykard in der Volcano Manor und tausche seine Seele in der Roundtable Hold ein."
+        ]
+    }
+};
+
+function generateBuild() {
+    const key = document.getElementById('auto-build-select').value;
+    if(!key) return;
+    
+    const b = buildTemplates[key];
+    
+    // Stats füllen
+    document.getElementById('build-vig').value = b.vig;
+    document.getElementById('build-min').value = b.min;
+    document.getElementById('build-end').value = b.end;
+    document.getElementById('build-str').value = b.str;
+    document.getElementById('build-dex').value = b.dex;
+    document.getElementById('build-int').value = b.int;
+    document.getElementById('build-fai').value = b.fai;
+    document.getElementById('build-arc').value = b.arc;
+    
+    // Talismane füllen
+    document.getElementById('build-tal1').value = b.tal1;
+    document.getElementById('build-tal2').value = b.tal2;
+    document.getElementById('build-tal3').value = b.tal3;
+    document.getElementById('build-tal4').value = b.tal4;
+    
+    // Map / Guide rendern
+    const guideBox = document.getElementById('build-guide-container');
+    const guideContent = document.getElementById('build-guide-content');
+    guideContent.innerHTML = b.guide.map(item => `<div class="guide-item">• ${item}</div>`).join('');
+    guideBox.style.display = 'block';
+
+    saveData();
+}
+
+// --- COUNTER ENGINE ---
+let counters = getS('tarnished_counters_v4', { rl1: 0, nohit: 0, pracSuccess: 0, pracFail: 0, seeds: 0, tears: 0 });
+
+function updateCounter(type, amount) {
+    counters[type] += amount;
+    if(counters[type] < 0) counters[type] = 0;
+    document.getElementById(`${type}-counter-display`).innerText = counters[type];
+    setS('tarnished_counters_v4', counters);
+}
+
+function resetCounter(type) {
+    counters[type] = 0;
+    document.getElementById(`${type}-counter-display`).innerText = counters[type];
+    setS('tarnished_counters_v4', counters);
+}
+
+function updateFlasks(type, amount) {
+    counters[type] += amount;
+    if(counters[type] < 0) counters[type] = 0;
+    if(type === 'seeds' && counters[type] > 30) counters[type] = 30;
+    if(type === 'tears' && counters[type] > 12) counters[type] = 12;
+    
+    document.getElementById(type === 'seeds' ? 'seed-display' : 'tear-display').innerText = counters[type];
+    setS('tarnished_counters_v4', counters);
+}
+
+function loadCounters() {
+    document.getElementById('rl1-counter-display').innerText = counters.rl1;
+    document.getElementById('nohit-counter-display').innerText = counters.nohit;
+    document.getElementById('prac-success-display').innerText = counters.pracSuccess;
+    document.getElementById('prac-fail-display').innerText = counters.pracFail;
+    document.getElementById('seed-display').innerText = counters.seeds;
+    document.getElementById('tear-display').innerText = counters.tears;
+}
+
+// --- RL1 CHECKLIST ---
+const rl1Items = ["Radagon's Soreseal", "Ritual Sword Talisman", "Ritual Shield Talisman", "Opaline Bubbletear", "Green Turtle Talisman", "Flame, Grant me Strength"];
+let checklist = getS('tarnished_rl1_check', []);
+
+function renderChecklist() {
+    const container = document.getElementById('rl1-checklist-container');
+    container.innerHTML = rl1Items.map((item, i) => {
+        const isChecked = checklist.includes(i) ? 'checked' : '';
+        return `
+            <label class="check-item">
+                <input type="checkbox" ${isChecked} onchange="toggleCheck(${i}, this.checked)">
+                <span style="color:${isChecked ? 'var(--text-dim)' : '#fff'}; text-decoration:${isChecked ? 'line-through' : 'none'}">${item}</span>
+            </label>
+        `;
+    }).join('');
+}
+
+function toggleCheck(index, isChecked) {
+    if(isChecked) {
+        if(!checklist.includes(index)) checklist.push(index);
+    } else {
+        checklist = checklist.filter(i => i !== index);
+    }
+    setS('tarnished_rl1_check', checklist);
+    renderChecklist();
+}
+
+// --- GRAVEYARD LOGIC ---
+let graves = getS('tarnished_graves', []);
+
+function addGrave() {
+    const run = document.getElementById('grave-run').value;
+    const boss = document.getElementById('grave-boss').value;
+    const reason = document.getElementById('grave-reason').value;
+    
+    if(run && boss) {
+        graves.unshift({ run, boss, reason });
+        setS('tarnished_graves', graves);
+        renderGraves();
+        document.getElementById('grave-boss').value = "";
+    } else {
+        alert("Fülle Run und Boss aus, Befleckter!");
+    }
+}
+
+function renderGraves() {
+    const container = document.getElementById('graveyard-list');
+    container.innerHTML = graves.map((g, i) => `
+        <div class="log-item">
+            <div style="display:flex; justify-content:space-between;">
+                <b>Run #${g.run}</b>
+                <span onclick="deleteGrave(${i})" style="color:var(--blood); cursor:pointer;">✕</span>
+            </div>
+            <div style="color:var(--text-dim); margin-top:5px;">
+                💀 Gestorben an: <b>${g.boss}</b><br>
+                📉 Ursache: ${g.reason}
+            </div>
+        </div>
+    `).join('');
+}
+
+function deleteGrave(index) {
+    graves.splice(index, 1);
+    setS('tarnished_graves', graves);
+    renderGraves();
+}
+
+</script>
+</body>
+</html>
